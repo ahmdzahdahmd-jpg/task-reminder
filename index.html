@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مهامي — تنبيهات بالوقت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#11151C;
+    --surface:#1A212B;
+    --surface-2:#212A36;
+    --text:#EDEFF3;
+    --muted:#8993A4;
+    --teal:#4FA8A0;
+    --amber:#E8A33D;
+    --red:#E2574C;
+    --line:#2A3340;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Tajawal',sans-serif;
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  .mono{font-family:'Space Grotesk',monospace;}
+
+  header{
+    padding:28px 20px 18px;
+    border-bottom:1px solid var(--line);
+    position:sticky; top:0; background:var(--bg); z-index:5;
+  }
+  header h1{
+    margin:0 0 4px;
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:.2px;
+  }
+  header p{
+    margin:0;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  .perm-bar{
+    margin:14px 20px 0;
+    padding:12px 14px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .perm-bar button{
+    background:var(--amber);
+    color:#1A1100;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    font-family:'Tajawal',sans-serif;
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  .add-card{
+    margin:18px 20px 8px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:16px;
+  }
+  .add-card input{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:10px;
+    padding:12px 14px;
+    font-family:'Tajawal',sans-serif;
+    font-size:15px;
+    margin-bottom:10px;
+  }
+  .add-card input::placeholder{color:var(--muted);}
+  .add-card input[type="datetime-local"]{
+    color-scheme: dark;
+  }
+  .add-row{display:flex; gap:10px;}
+  .add-row input{margin-bottom:0;}
+  .add-btn{
+    background:var(--teal);
+    color:#06201D;
+    border:none;
+    border-radius:10px;
+    padding:12px 18px;
+    font-family:'Tajawal',sans-serif;
+    font-weight:800;
+    font-size:15px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .add-btn:active{transform:scale(.98);}
+
+  .section-label{
+    margin:22px 20px 10px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .section-label .count{
+    background:var(--surface-2);
+    color:var(--text);
+    border-radius:20px;
+    padding:1px 9px;
+    font-size:11px;
+    font-family:'Space Grotesk',monospace;
+  }
+
+  .list{padding:0 20px; display:flex; flex-direction:column; gap:10px;}
+  .empty{
+    margin:30px 20px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+  }
+
+  .task{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    transition:border-color .3s, background .3s;
+  }
+  .task.overdue{border-color:var(--red); background:#231417;}
+  .task.urgent{border-color:var(--amber);}
+  .task.done{opacity:.55;}
+
+  .ring{
+    position:relative;
+    width:58px; height:58px;
+    flex-shrink:0;
+  }
+  .ring svg{transform:rotate(-90deg);}
+  .ring circle{fill:none; stroke-width:5;}
+  .ring .track{stroke:var(--line);}
+  .ring .prog{stroke:var(--teal); stroke-linecap:round; transition:stroke .3s;}
+  .ring.urgent .prog{stroke:var(--amber);}
+  .ring.overdue .prog{stroke:var(--red);}
+  .ring-label{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--text);
+    text-align:center;
+    line-height:1.1;
+  }
+
+  .task-body{flex:1; min-width:0;}
+  .task-title{
+    font-size:15px;
+    font-weight:700;
+    margin:0 0 4px;
+    word-break:break-word;
+  }
+  .task.done .task-title{text-decoration:line-through; color:var(--muted);}
+  .task-time{
+    font-size:12.5px;
+    color:var(--muted);
+    font-family:'Space Grotesk',monospace;
+    direction:ltr;
+    display:inline-block;
+  }
+
+  .task-actions{display:flex; gap:6px; flex-shrink:0;}
+  .icon-btn{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    width:34px; height:34px;
+    border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    font-size:15px;
+  }
+  .icon-btn.del{color:var(--red);}
+
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:11.5px;
+    padding:26px 20px 0;
+    line-height:1.7;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>مهامي ⏰</h1>
+  <p>أضف مهمة وحدد وقتها، وبتجيك تنبيه لما يحين الوقت</p>
+</header>
+
+<div class="perm-bar" id="permBar" style="display:none;">
+  <span id="permText">فعّل الإشعارات عشان توصلك تنبيهات المهام</span>
+  <button id="permBtn">تفعيل</button>
+</div>
+
+<div class="add-card">
+  <input type="text" id="titleInput" placeholder="اسم المهمة..." />
+  <div class="add-row">
+    <input type="datetime-local" id="timeInput" />
+    <button class="add-btn" id="addBtn">إضافة</button>
+  </div>
+</div>
+
+<div id="sections"></div>
+
+<footer>
+  هذا التطبيق يرسل التنبيه أثناء فتح الصفحة في المتصفح. <br>
+  إذا أغلقت التبويب أو المتصفح، ما توصل الإشعارات إلى يفتح من جديد.
+</footer>
+
+<script>
+const STORAGE_KEY = 'tasks';
+let tasks = [];
+
+async function loadTasks(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    tasks = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    tasks = [];
+  }
+  render();
+}
+
+async function saveTasks(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }catch(e){}
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function fmtTime(d){
+  return d.toLocaleString('ar-EG', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit' });
+}
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.15;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(()=>{ osc.stop(); ctx.close(); }, 350);
+  }catch(e){}
+}
+
+function notify(task){
+  beep();
+  if (window.Notification && Notification.permission === 'granted'){
+    try{
+      new Notification('⏰ حان وقت: ' + task.title, {
+        body: 'الوقت المحدد وصل الآن',
+        tag: task.id
+      });
+    }catch(e){}
+  }
+}
+
+function addTask(){
+  const titleEl = document.getElementById('titleInput');
+  const timeEl = document.getElementById('timeInput');
+  const title = titleEl.value.trim();
+  const time = timeEl.value;
+  if (!title || !time) return;
+
+  tasks.push({
+    id: uid(),
+    title,
+    due: new Date(time).toISOString(),
+    created: new Date().toISOString(),
+    notified: false,
+    done: false
+  });
+  titleEl.value = '';
+  timeEl.value = '';
+  saveTasks();
+  render();
+}
+
+function toggleDone(id){
+  const t = tasks.find(t=>t.id===id);
+  if (t) t.done = !t.done;
+  saveTasks();
+  render();
+}
+
+function deleteTask(id){
+  tasks = tasks.filter(t=>t.id!==id);
+  saveTasks();
+  render();
+}
+
+function ringSvg(percent, state){
+  const r = 24, c = 2*Math.PI*r;
+  const offset = c * (1 - Math.min(Math.max(percent,0),1));
+  return `<svg width="58" height="58" viewBox="0 0 58 58">
+    <circle class="track" cx="29" cy="29" r="${r}"></circle>
+    <circle class="prog" cx="29" cy="29" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${offset}"></circle>
+  </svg>`;
+}
+
+function render(){
+  const now = new Date();
+  const active = tasks.filter(t=>!t.done).sort((a,b)=> new Date(a.due) - new Date(b.due));
+  const done = tasks.filter(t=>t.done);
+
+  let html = '';
+
+  html += `<div class="section-label">المهام النشطة <span class="count">${active.length}</span></div>`;
+  if (active.length === 0){
+    html += `<div class="empty">لا توجد مهام حالياً، أضف أول مهمة فوق ⬆️</div>`;
+  } else {
+    html += `<div class="list">` + active.map(t => renderTask(t, now)).join('') + `</div>`;
+  }
+
+  if (done.length){
+    html += `<div class="section-label">منتهية <span class="count">${done.length}</span></div>`;
+    html += `<div class="list">` + done.map(t => renderTask(t, now)).join('') + `</div>`;
+  }
+
+  document.getElementById('sections').innerHTML = html;
+
+  document.querySelectorAll('[data-toggle]').forEach(b=>{
+    b.onclick = ()=> toggleDone(b.getAttribute('data-toggle'));
+  });
+  document.querySelectorAll('[data-del]').forEach(b=>{
+    b.onclick = ()=> deleteTask(b.getAttribute('data-del'));
+  });
+}
+
+function renderTask(t, now){
+  const due = new Date(t.due);
+  const diffMs = due - now;
+  const diffMin = diffMs / 60000;
+  const overdue = diffMs <= 0 && !t.done;
+  const urgent = !overdue && diffMin <= 30;
+
+  let ringPercent, label, stateClass;
+  const windowMin = 60; // الساعة الأخيرة قبل الموعد كنطاق للعداد
+  if (t.done){
+    ringPercent = 1; label = '✓'; stateClass='';
+  } else if (overdue){
+    ringPercent = 1; label = 'الآن'; stateClass = 'overdue';
+  } else if (diffMin <= windowMin){
+    ringPercent = 1 - (diffMin/windowMin);
+    const h = Math.floor(diffMin/60), m = Math.floor(diffMin%60);
+    label = diffMin < 1 ? '<1د' : `${m}د`;
+    stateClass = urgent ? 'urgent' : '';
+  } else {
+    ringPercent = 0;
+    const days = Math.floor(diffMin/1440);
+    label = days >= 1 ? `${days}ي` : `${Math.floor(diffMin/60)}س`;
+    stateClass = '';
+  }
+
+  const taskClass = [t.done?'done':'', overdue?'overdue':'', urgent?'urgent':''].filter(Boolean).join(' ');
+  const ringClass = ['ring', stateClass].filter(Boolean).join(' ');
+
+  return `
+    <div class="task ${taskClass}">
+      <div class="${ringClass}">
+        ${ringSvg(ringPercent, stateClass)}
+        <div class="ring-label">${label}</div>
+      </div>
+      <div class="task-body">
+        <p class="task-title">${escapeHtml(t.title)}</p>
+        <span class="task-time mono">${fmtTime(due)}</span>
+      </div>
+      <div class="task-actions">
+        <div class="icon-btn" data-toggle="${t.id}">${t.done ? '↺' : '✓'}</div>
+        <div class="icon-btn del" data-del="${t.id}">✕</div>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.innerText = s;
+  return d.innerHTML;
+}
+
+function checkDue(){
+  const now = new Date();
+  let changed = false;
+  tasks.forEach(t=>{
+    if (!t.done && !t.notified && new Date(t.due) <= now){
+      notify(t);
+      t.notified = true;
+      changed = true;
+    }
+  });
+  if (changed) saveTasks();
+  render();
+}
+
+function setupPermission(){
+  if (!window.Notification){
+    document.getElementById('permBar').style.display='none';
+    return;
+  }
+  if (Notification.permission === 'granted'){
+    document.getElementById('permBar').style.display='none';
+  } else {
+    document.getElementById('permBar').style.display='flex';
+    document.getElementById('permBtn').onclick = async ()=>{
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted'){
+        document.getElementById('permBar').style.display='none';
+      } else {
+        document.getElementById('permText').textContent = 'تم رفض الإذن، التنبيه بيكون بصوت داخل الصفحة فقط';
+      }
+    };
+  }
+}
+
+document.getElementById('addBtn').onclick = addTask;
+document.getElementById('titleInput').addEventListener('keydown', e=>{
+  if (e.key === 'Enter') document.getElementById('timeInput').focus();
+});
+
+setupPermission();
+loadTasks();
+setInterval(checkDue, 1000);
+setInterval(render, 1000);
+</script>
+</body>
+  </html>
